@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle Financeiro</title>
+<style>
+  /* CSS: aqui fica a aparência da página */
+  * { box-sizing: border-box; font-family: Arial, sans-serif; }
+  body { margin: 0; background: #f2f5f7; color: #1c2b33; }
+  main { max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 26px; margin: 8px 0 4px; }
+  .sub { color: #5b6b73; margin: 0 0 18px; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .saldo { font-size: 32px; font-weight: bold; color: #0a7a42; }
+  label { display: block; font-size: 14px; margin: 10px 0 4px; }
+  input, select { width: 100%; padding: 11px; border: 1px solid #cbd5da; border-radius: 9px; font-size: 16px; }
+  button { width: 100%; padding: 13px; margin-top: 14px; border: 0; border-radius: 9px; background: #0a7a42; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; }
+  .item { display: flex; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid #edf1f3; }
+  .item:last-child { border-bottom: 0; }
+  .entrada { color: #0a7a42; font-weight: bold; white-space: nowrap; }
+  .saida { color: #c62828; font-weight: bold; white-space: nowrap; }
+  .apagar { width: auto; margin: 0; padding: 4px 9px; background: #eef2f4; color: #5b6b73; font-size: 13px; }
+  .vazio { color: #5b6b73; text-align: center; padding: 14px 0; }
+</style>
+</head>
+<body>
+<main>
+  <!-- HTML: aqui fica o conteúdo que aparece na tela -->
+  <h1>💰 Controle Financeiro</h1>
+  <p class="sub">Meu primeiro site — versão de aprendizado, sem dados reais.</p>
+
+  <section class="card">
+    <div>Saldo</div>
+    <div class="saldo" id="saldo">R$ 0,00</div>
+  </section>
+
+  <section class="card">
+    <h2>Novo lançamento</h2>
+    <label>Descrição</label>
+    <input id="descricao" placeholder="Ex.: Salário, Internet, Mercado">
+    <label>Valor (R$)</label>
+    <input id="valor" type="number" step="0.01" min="0" placeholder="0,00">
+    <label>Tipo</label>
+    <select id="tipo">
+      <option value="entrada">Entrada (recebi)</option>
+      <option value="saida">Saída (paguei / vou pagar)</option>
+    </select>
+    <label>Data / vencimento</label>
+    <input id="data" type="date">
+    <button onclick="adicionar()">Adicionar</button>
+  </section>
+
+  <section class="card">
+    <h2>Lançamentos</h2>
+    <div id="lista"><p class="vazio">Nenhum lançamento ainda. Adicione o primeiro acima.</p></div>
+  </section>
+</main>
+
+<script>
+  // JavaScript: aqui fica o comportamento (calcular, salvar, mostrar)
+  // Os lançamentos ficam salvos no navegador (localStorage), neste aparelho.
+  let lancamentos = JSON.parse(localStorage.getItem('lancamentos') || '[]');
+
+  function dinheiro(v) {
+    return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function mostrar() {
+    const lista = document.getElementById('lista');
+    let saldo = 0;
+    if (lancamentos.length === 0) {
+      lista.innerHTML = '<p class="vazio">Nenhum lançamento ainda. Adicione o primeiro acima.</p>';
+    } else {
+      lista.innerHTML = lancamentos.map(function (l, i) {
+        saldo += l.tipo === 'entrada' ? l.valor : -l.valor;
+        const sinal = l.tipo === 'entrada' ? '+' : '-';
+        const data = l.data ? ' · ' + l.data.split('-').reverse().join('/') : '';
+        return '<div class="item"><span>' + l.descricao + data +
+          ' <button class="apagar" onclick="apagar(' + i + ')">apagar</button></span>' +
+          '<span class="' + l.tipo + '">' + sinal + ' ' + dinheiro(l.valor) + '</span></div>';
+      }).join('');
+    }
+    document.getElementById('saldo').textContent = dinheiro(saldo);
+    localStorage.setItem('lancamentos', JSON.stringify(lancamentos));
+  }
+
+  function adicionar() {
+    const descricao = document.getElementById('descricao').value.trim();
+    const valor = parseFloat(document.getElementById('valor').value);
+    if (!descricao || !valor || valor <= 0) { alert('Preencha a descrição e um valor maior que zero.'); return; }
+    lancamentos.push({
+      descricao: descricao,
+      valor: valor,
+      tipo: document.getElementById('tipo').value,
+      data: document.getElementById('data').value
+    });
+    document.getElementById('descricao').value = '';
+    document.getElementById('valor').value = '';
+    mostrar();
+  }
+
+  function apagar(i) { lancamentos.splice(i, 1); mostrar(); }
+
+  mostrar();
+</script>
+</body>
+</html>
